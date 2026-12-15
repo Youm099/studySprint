@@ -1,0 +1,67 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  ownedRooms  Room[]       @relation("RoomOwner")
+  memberships RoomMember[]
+  tasks       Task[]
+}
+
+model Room {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  goal        String
+  capacity    Int
+  ownerId     Int // passes to the longest-present member
+  expiresAt   DateTime // pushed forward by heartbeats; delete the room once past
+  createdAt   DateTime @default(now())
+
+  owner   User         @relation("RoomOwner", fields: [ownerId], references: [id])
+  members RoomMember[]
+  tasks   Task[]
+
+  @@index([expiresAt])
+}
+
+model RoomMember {
+  id           Int       @id @default(autoincrement())
+  roomId       Int
+  userId       Int
+  presentSince DateTime  @default(now()) // reset each time the user comes back
+  lastSeenAt   DateTime? // null after clicking Leave
+  removedAt    DateTime? // set = blocked from this room
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([roomId, userId])
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  roomId      Int
+  userId      Int
+  title       String
+  description String?
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+}
