@@ -1,6 +1,9 @@
 # StudySprint
 Ever wanted to study with your friends, or just have a study group to motivate you? Welcome to StudySprint! Students join a room such as "OS midterm review", work on their own tasks and keep each other company, without chat.
 
+**Live app:** https://studysprint-1-1f1m.onrender.com
+The deployed version uses TiDB Cloud (MySQL-compatible). The free server may take a minute to wake up.
+
 ## Features
 
 - Register, log in and log out
